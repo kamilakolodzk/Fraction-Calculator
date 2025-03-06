@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fraction Calculator</title>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --primary-light: #a5b4fc;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --background: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-secondary: #64748b;
+      --border: #e2e8f0;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      background-color: var(--background);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    
+    .calculator {
+      background-color: var(--card);
+      border-radius: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      width: 90%;
+      max-width: 480px;
+      overflow: hidden;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 24px;
+      text-align: center;
+    }
+    
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    
+    .subtitle {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+    
+    .content {
+      padding: 24px;
+    }
+    
+    .error {
+      background-color: rgba(239, 68, 68, 0.1);
+      color: var(--error);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      text-align: center;
+      display: none;
+    }
+    
+    .inputs {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    
+    .fraction-input {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    input {
+      padding: 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 1.1rem;
+      width: 100%;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+    
+    .divider {
+      width: 100%;
+      height: 2px;
+      background-color: var(--border);
+    }
+    
+    .operator-select {
+      position: relative;
+      width: 60px;
+      height: 60px;
+    }
+    
+    select.operator {
+      appearance: none;
+      width: 100%;
+      height: 100%;
+      padding: 12px;
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 12px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      text-align: center;
+      text-align-last: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    select.operator:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+    
+    .button-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    
+    button {
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    #calculate-btn {
+      background-color: var(--primary);
+      color: white;
+    }
+    
+    #calculate-btn:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+    
+    #clear-btn {
+      background-color: var(--border);
+      color: var(--text-secondary);
+    }
+    
+    #clear-btn:hover {
+      background-color: #d1d5db;
+      transform: translateY(-2px);
+    }
+    
+    .results {
+      background-color: #f1f5f9;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .result {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .result-title {
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    
+    .fraction-result {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 80px;
+    }
+    
+    .fraction-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
+    
+    .decimal-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
+    
+    @media (max-width: 480px) {
+      .inputs {
+        gap: 10px;
+      }
+      
+      input {
+        padding: 12px;
+        font-size: 1rem;
+      }
+      
+      select.operator {
+        width: 50px;
+        height: 50px;
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="header">
+      <h1>Fraction Calculator</h1>
+      <div class="subtitle">Simple. Precise. Elegant.</div>
+    </div>
+    
+    <div class="content">
+      <div class="error" id="error-message">Please enter valid numbers</div>
+      
+      <div class="inputs">
+        <div class="fraction-input">
+          <input type="number" id="num1" placeholder="0">
+          <div class="divider"></div>
+          <input type="number" id="den1" placeholder="1">
+        </div>
+        
+        <div class="operator-select">
+          <select id="operation" class="operator">
+            <option value="add">+</option>
+            <option value="subtract">−</option>
+            <option value="multiply">×</option>
+            <option value="divide">÷</option>
+          </select>
+        </div>
+        
+        <div class="fraction-input">
+          <input type="number" id="num2" placeholder="0">
+          <div class="divider"></div>
+          <input type="number" id="den2" placeholder="1">
+        </div>
+      </div>
+      
+      <div class="button-group">
+        <button id="calculate-btn">Calculate</button>
+        <button id="clear-btn">Clear</button>
+      </div>
+      
+      <div class="results">
+        <div class="result">
+          <div class="result-title">Fraction</div>
+          <div id="fraction-result" class="fraction-result">
+            <span id="result-num" class="fraction-value">0</span>
+            <div class="divider"></div>
+            <span id="result-den" class="fraction-value">1</span>
+          </div>
+        </div>
+        
+        <div class="result">
+          <div class="result-title">Decimal</div>
+          <div id="decimal-result" class="decimal-value">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const num1Input = document.getElementById('num1');
+      const den1Input = document.getElementById('den1');
+      const num2Input = document.getElementById('num2');
+      const den2Input = document.getElementById('den2');
+      const operationSelect = document.getElementById('operation');
+      const calculateBtn = document.getElementById('calculate-btn');
+      const clearBtn = document.getElementById('clear-btn');
+      const resultNum = document.getElementById('result-num');
+      const resultDen = document.getElementById('result-den');
+      const decimalResult = document.getElementById('decimal-result');
+      const errorMessage = document.getElementById('error-message');
+      
+      // Set default values
+      den1Input.value = 1;
+      den2Input.value = 1;
+      
+      // Calculate GCD (greatest common divisor)
+      function gcd(a, b) {
+        a = Math.abs(a);
+        b = Math.abs(b);
+        if (b > a) {
+          [a, b] = [b, a];
+        }
+        while (b) {
+          [a, b] = [b, a % b];
+        }
+        return a;
+      }
+      
+      // Simplify fraction
+      function simplify(numerator, denominator) {
+        if (numerator === 0) {
+          return [0, 1];
+        }
+        
+        const divisor = gcd(numerator, denominator);
+        return [numerator / divisor, denominator / divisor];
+      }
+      
+      // Calculate fraction
+      function calculate() {
+        errorMessage.style.display = 'none';
+        
+        // Get values
+        const num1 = parseInt(num1Input.value) || 0;
+        const den1 = parseInt(den1Input.value) || 1;
+        const num2 = parseInt(num2Input.value) || 0;
+        const den2 = parseInt(den2Input.value) || 1;
+        const operation = operationSelect.value;
+        
+        // Validate denominators
+        if (den1 === 0 || den2 === 0) {
+          errorMessage.textContent = "Denominator cannot be zero";
+          errorMessage.style.display = 'block';
+          return;
+        }
+        
+        let resultNumerator, resultDenominator;
+        
+        // Perform calculation based on operation
+        switch(operation) {
+          case 'add':
+            resultNumerator = (num1 * den2) + (num2 * den1);
+            resultDenominator = den1 * den2;
+            break;
+          case 'subtract':
+            resultNumerator = (num1 * den2) - (num2 * den1);
+            resultDenominator = den1 * den2;
+            break;
+          case 'multiply':
+            resultNumerator = num1 * num2;
+            resultDenominator = den1 * den2;
+            break;
+          case 'divide':
+            if (num2 === 0) {
+              errorMessage.textContent = "Cannot divide by zero";
+              errorMessage.style.display = 'block';
+              return;
+            }
+            resultNumerator = num1 * den2;
+            resultDenominator = den1 * num2;
+            break;
+        }
+        
+        // Handle negative denominators
+        if (resultDenominator < 0) {
+          resultNumerator = -resultNumerator;
+          resultDenominator = -resultDenominator;
+        }
+        
+        // Simplify fraction
+        const [simplifiedNum, simplifiedDen] = simplify(resultNumerator, resultDenominator);
+        
+        // Display results
+        resultNum.textContent = simplifiedNum;
+        resultDen.textContent = simplifiedDen;
+        decimalResult.textContent = (simplifiedNum / simplifiedDen).toFixed(6);
+      }
+      
+      // Clear all inputs
+      function clearInputs() {
+        num1Input.value = '';
+        den1Input.value = '1';
+        num2Input.value = '';
+        den2Input.value = '1';
+        resultNum.textContent = '0';
+        resultDen.textContent = '1';
+        decimalResult.textContent = '0';
+        errorMessage.style.display = 'none';
+      }
+      
+      // Event listeners
+      calculateBtn.addEventListener('click', calculate);
+      clearBtn.addEventListener('click', clearInputs);
+      
+      // Calculate on Enter key
+      document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            calculate();
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
