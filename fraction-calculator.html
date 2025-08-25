@@ -339,11 +339,11 @@
       function calculate() {
         errorMessage.style.display = 'none';
         
-        // Get values
-        const num1 = parseInt(num1Input.value) || 0;
-        const den1 = parseInt(den1Input.value) || 1;
-        const num2 = parseInt(num2Input.value) || 0;
-        const den2 = parseInt(den2Input.value) || 1;
+        // Get values (preserve 0, default only when empty)
+        const num1 = Number(num1Input.value || 0);
+        const den1 = Number(den1Input.value || 1);
+        const num2 = Number(num2Input.value || 0);
+        const den2 = Number(den2Input.value || 1);
         const operation = operationSelect.value;
         
         // Validate denominators
